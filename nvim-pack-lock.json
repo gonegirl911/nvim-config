@@ -41,10 +41,6 @@
       "rev": "39334e0f4dec24ef159945067e222318392a65c5",
       "src": "https://github.com/nvim-mini/mini.nvim"
     },
-    "nvim-autopairs": {
-      "rev": "3172f40c16563db871a58f20d205c710ad782311",
-      "src": "https://github.com/windwp/nvim-autopairs"
-    },
     "nvim-lspconfig": {
       "rev": "76f4cafc49677a34dc8ad8142b773d78ab4a041e",
       "src": "https://github.com/neovim/nvim-lspconfig"
@@ -54,10 +50,6 @@
       "src": "https://github.com/nvim-treesitter/nvim-treesitter",
       "version": "'main'"
     },
-    "onedarkpro.nvim": {
-      "rev": "24c806cb85c1f84d9faaff457cf7aa87c685a070",
-      "src": "https://github.com/olimorris/onedarkpro.nvim"
-    },
     "rainbow-delimiters.nvim": {
       "rev": "65734f76783705255d9ede8a6e4692e1572801a5",
       "src": "https://github.com/HiPhish/rainbow-delimiters.nvim"
@@ -65,6 +57,10 @@
     "schemastore.nvim": {
       "rev": "6ad680dc81c58ae141c4e7533164ca54d65db2a0",
       "src": "https://github.com/b0o/schemastore.nvim"
+    },
+    "which-key.nvim": {
+      "rev": "3aab2147e74890957785941f0c1ad87d0a44c15a",
+      "src": "https://github.com/folke/which-key.nvim"
     }
   }
 }

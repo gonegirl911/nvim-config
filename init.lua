@@ -53,6 +53,12 @@ end
 do
   vim.pack.add({ gh("echasnovski/mini.nvim") })
 
+  vim.pack.add({ gh("folke/which-key.nvim") })
+  require("which-key").setup()
+  vim.keymap.set("n", "<leader>?", function()
+    require("which-key").show({ global = true })
+  end, { desc = "Show available keybindings" })
+
   vim.pack.add({ gh("NMAC427/guess-indent.nvim") })
   require("guess-indent").setup({})
 
@@ -156,22 +162,33 @@ do
 
   local filetypes = { "lua", "toml", "json" }
 
-  local missing_parsers = {}
-  for _, ft in ipairs(filetypes) do
-    local lang = vim.treesitter.language.get_lang(ft)
-    assert(lang, "Tree-sitter: unknown filetype in `filetypes`: " .. ft)
-    if not vim.tbl_contains(missing_parsers, lang) then
-      table.insert(missing_parsers, lang)
+  local function treesitter_attach(buf, language)
+    vim.treesitter.start(buf, language)
+    if vim.treesitter.query.get(language, "indents") then
+      vim.bo[buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
     end
   end
-
-  require("nvim-treesitter").install(missing_parsers)
 
   vim.api.nvim_create_autocmd("FileType", {
     pattern = filetypes,
     callback = function(args)
-      pcall(vim.treesitter.start, args.buf)
-      vim.bo[args.buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+      local buf, ft = args.buf, args.match
+      local lang = assert(vim.treesitter.language.get_lang(ft))
+      if vim.treesitter.language.add(lang) then
+        treesitter_attach(buf, lang)
+      else
+        require("nvim-treesitter").install(lang):await(function()
+          if not vim.api.nvim_buf_is_valid(buf) then
+            return
+          end
+          local new_ft = vim.bo[buf].filetype
+          local new_lang = vim.treesitter.language.get_lang(new_ft)
+          if lang ~= new_lang then
+            return
+          end
+          treesitter_attach(buf, lang)
+        end)
+      end
     end,
   })
 end
