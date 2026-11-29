@@ -71,18 +71,15 @@ do
 
   vim.pack.add({ gh("HiPhish/rainbow-delimiters.nvim") })
 
-  vim.pack.add({ gh("ellisonleao/gruvbox.nvim") })
-  require("gruvbox").setup({
-    italic = {
-      strings = false,
-      emphasis = true,
-      comments = false,
-      operators = false,
-      folds = false,
-    },
-    contrast = "hard",
+  vim.pack.add({ gh("navarasu/onedark.nvim") })
+  require("onedark").setup({
+    style = "darker",
   })
-  vim.cmd.colorscheme("gruvbox")
+  vim.cmd.colorscheme("onedark")
+
+  require("mini.diff").setup({
+    view = { style = "sign" },
+  })
 end
 
 -- LSP
