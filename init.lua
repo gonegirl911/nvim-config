@@ -4,6 +4,9 @@ do
 
   vim.g.mapleader = " "
 
+  vim.g.netrw_list_hide = "\\.DS_Store"
+  vim.o.wildignore = ".DS_Store"
+
   vim.o.number = true
   vim.o.relativenumber = true
   vim.o.signcolumn = "yes"
@@ -55,11 +58,13 @@ end
 do
   vim.pack.add({ gh("echasnovski/mini.nvim") })
 
-  vim.pack.add({ gh("folke/which-key.nvim") })
-  require("which-key").setup()
-  vim.keymap.set("n", "<leader>?", function()
-    require("which-key").show({ global = true })
-  end, { desc = "Show available keybindings" })
+  require("mini.git").setup()
+
+  require("mini.diff").setup({
+    view = { style = "sign" },
+  })
+
+  require("mini.statusline").setup()
 
   vim.pack.add({ gh("NMAC427/guess-indent.nvim") })
   require("guess-indent").setup({})
@@ -73,19 +78,17 @@ do
 
   vim.pack.add({ gh("HiPhish/rainbow-delimiters.nvim") })
 
+  vim.pack.add({ gh("folke/which-key.nvim") })
+  require("which-key").setup()
+  vim.keymap.set("n", "<leader>?", function()
+    require("which-key").show({ global = true })
+  end, { desc = "Show available keybindings" })
+
   vim.pack.add({ gh("navarasu/onedark.nvim") })
   require("onedark").setup({
     style = "darker",
   })
   vim.cmd.colorscheme("onedark")
-
-  require("mini.statusline").setup()
-
-  require("mini.git").setup()
-
-  require("mini.diff").setup({
-    view = { style = "sign" },
-  })
 end
 
 -- LSP
