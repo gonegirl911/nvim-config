@@ -101,7 +101,7 @@ do
 
   vim.pack.add({ gh("WhoIsSethDaniel/mason-tool-installer.nvim") })
   require("mason-tool-installer").setup({
-    ensure_installed = { "tree-sitter-cli", "lua-language-server", "stylua", "taplo", "json-lsp" },
+    ensure_installed = { "tree-sitter-cli", "lua-language-server", "stylua", "taplo", "json-lsp", "shellcheck" },
   })
 
   vim.pack.add({ gh("neovim/nvim-lspconfig") })
@@ -166,7 +166,7 @@ end
 do
   vim.pack.add({ { src = gh("nvim-treesitter/nvim-treesitter"), version = "main" } })
 
-  local filetypes = { "lua", "toml", "json", "javascript" }
+  local filetypes = { "lua", "toml", "json", "javascript", "zsh", "sh" }
 
   local function treesitter_attach(buf, language)
     vim.treesitter.start(buf, language)
@@ -195,6 +195,23 @@ do
           treesitter_attach(buf, lang)
         end)
       end
+    end,
+  })
+end
+
+-- linting
+do
+  vim.pack.add({ gh("mfussenegger/nvim-lint") })
+
+  require("lint").linters_by_ft = {
+    zsh = vim.fn.executable("zsh") == 1 and { "zsh" } or {},
+    sh = { "shellcheck" },
+  }
+
+  vim.api.nvim_create_autocmd("BufWritePost", {
+    group = vim.api.nvim_create_augroup("lint-on-save", { clear = true }),
+    callback = function()
+      require("lint").try_lint()
     end,
   })
 end
