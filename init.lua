@@ -157,6 +157,7 @@ do
     settings = {
       texlab = {
         build = { onSave = true },
+        chktex = { onOpenAndSave = true },
       },
     },
   })
