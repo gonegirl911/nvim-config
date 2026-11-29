@@ -163,7 +163,7 @@ end
 do
   vim.pack.add({ { src = gh("nvim-treesitter/nvim-treesitter"), version = "main" } })
 
-  local filetypes = { "lua", "toml", "json" }
+  local filetypes = { "lua", "toml", "json", "javascript" }
 
   local function treesitter_attach(buf, language)
     vim.treesitter.start(buf, language)
