@@ -2,6 +2,8 @@
 do
   vim.loader.enable()
 
+  vim.g.mapleader = " "
+
   vim.o.number = true
   vim.o.relativenumber = true
   vim.o.signcolumn = "yes"
@@ -12,14 +14,6 @@ do
   vim.o.shiftwidth = 4
   vim.o.tabstop = 4
 
-  vim.filetype.add({
-    pattern = {
-      [".*/%.config/opencode/cli%.json"] = "jsonc",
-    },
-  })
-
-  -- he:
-
   vim.o.undofile = true
 
   vim.o.confirm = true
@@ -29,13 +23,45 @@ local function gh(repo)
   return "https://github.com/" .. repo
 end
 
+-- keymaps
+do
+  vim.pack.add({ gh("m4xshen/hardtime.nvim") })
+  require("hardtime").setup()
+
+  vim.diagnostic.config({
+    severity_sort = true,
+    float = { source = "if_many" },
+    jump = {
+      on_jump = function(_, bufnr)
+        vim.diagnostic.open_float({
+          bufnr = bufnr,
+          scope = "cursor",
+          focus = false,
+        })
+      end,
+    },
+  })
+  vim.keymap.set(
+    "n",
+    "<leader>dl",
+    vim.diagnostic.setloclist,
+    { desc = "Add buffer [D]iagnostics to the location [L]ist" }
+  )
+end
+
 -- UX / UI plugins
 do
+  vim.pack.add({ gh("echasnovski/mini.nvim") })
+
   vim.pack.add({ gh("NMAC427/guess-indent.nvim") })
   require("guess-indent").setup({})
 
-  vim.pack.add({ gh("echasnovski/mini.nvim") })
   require("mini.trailspace").setup()
+
+  vim.pack.add({ gh("lukas-reineke/indent-blankline.nvim") })
+  require("ibl").setup({
+    scope = { show_start = false, show_end = false },
+  })
 
   vim.pack.add({ gh("HiPhish/rainbow-delimiters.nvim") })
 
@@ -116,7 +142,7 @@ do
       documentation = { auto_show = true, auto_show_delay_ms = 500 },
     },
     sources = {
-      default = { "lazydev", "lsp", "path", "snippets", "buffer" },
+      default = { "lazydev", "lsp", "path", "snippets" },
       providers = {
         lazydev = { name = "LazyDev", module = "lazydev.integrations.blink", score_offset = 100 },
       },
@@ -128,13 +154,13 @@ end
 do
   vim.pack.add({ { src = gh("nvim-treesitter/nvim-treesitter"), version = "main" } })
 
-  local filetypes = { "lua", "toml", "json", "jsonc" }
+  local filetypes = { "lua", "toml", "json" }
 
   local missing_parsers = {}
   for _, ft in ipairs(filetypes) do
     local lang = vim.treesitter.language.get_lang(ft)
     assert(lang, "Tree-sitter: unknown filetype in `filetypes`: " .. ft)
-    if not vim.treesitter.language.add(lang) then
+    if not vim.tbl_contains(missing_parsers, lang) then
       table.insert(missing_parsers, lang)
     end
   end
@@ -164,7 +190,10 @@ do
   vim.api.nvim_create_autocmd("BufWritePre", {
     group = vim.api.nvim_create_augroup("format-on-save", { clear = true }),
     callback = function(ev)
-      vim.lsp.buf.format({ bufnr = ev.buf })
+      local clients = vim.lsp.get_clients({ bufnr = ev.buf, method = "textDocument/formatting" })
+      if #clients > 0 then
+        vim.lsp.buf.format({ bufnr = ev.buf })
+      end
     end,
   })
 end
