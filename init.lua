@@ -14,6 +14,8 @@ do
   vim.o.shiftwidth = 4
   vim.o.tabstop = 4
 
+  vim.o.showmode = false
+
   vim.o.undofile = true
 
   vim.o.confirm = true
@@ -76,6 +78,10 @@ do
     style = "darker",
   })
   vim.cmd.colorscheme("onedark")
+
+  require("mini.statusline").setup()
+
+  require("mini.git").setup()
 
   require("mini.diff").setup({
     view = { style = "sign" },
