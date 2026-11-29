@@ -101,7 +101,15 @@ do
 
   vim.pack.add({ gh("WhoIsSethDaniel/mason-tool-installer.nvim") })
   require("mason-tool-installer").setup({
-    ensure_installed = { "tree-sitter-cli", "lua-language-server", "stylua", "taplo", "json-lsp", "shellcheck" },
+    ensure_installed = {
+      "tree-sitter-cli",
+      "lua-language-server",
+      "stylua",
+      "taplo",
+      "json-lsp",
+      "shellcheck",
+      "texlab",
+    },
   })
 
   vim.pack.add({ gh("neovim/nvim-lspconfig") })
@@ -144,6 +152,15 @@ do
     },
   })
   vim.lsp.enable("jsonls")
+
+  vim.lsp.config("texlab", {
+    settings = {
+      texlab = {
+        build = { onSave = true },
+      },
+    },
+  })
+  vim.lsp.enable("texlab")
 end
 
 -- autocomplete
@@ -166,7 +183,7 @@ end
 do
   vim.pack.add({ { src = gh("nvim-treesitter/nvim-treesitter"), version = "main" } })
 
-  local filetypes = { "lua", "toml", "json", "javascript", "zsh", "sh" }
+  local filetypes = { "lua", "toml", "json", "javascript", "zsh", "sh", "tex" }
 
   local function treesitter_attach(buf, language)
     vim.treesitter.start(buf, language)
