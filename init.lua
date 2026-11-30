@@ -14,13 +14,14 @@ do
 
   vim.o.wrap = false
 
+  vim.o.showmode = false
+
   vim.o.expandtab = true
   vim.o.shiftwidth = 4
   vim.o.tabstop = 4
 
-  vim.o.showmode = false
-
   vim.o.undofile = true
+  vim.o.swapfile = false
 
   vim.o.confirm = true
 end
@@ -53,6 +54,13 @@ end
 
 -- UX / UI plugins
 do
+  vim.pack.add({ gh("j-hui/fidget.nvim") })
+  require("fidget").setup({
+    notification = {
+      override_vim_notify = true,
+    },
+  })
+
   vim.pack.add({ gh("echasnovski/mini.nvim") })
 
   require("mini.git").setup()
@@ -88,13 +96,6 @@ end
 
 -- LSP
 do
-  vim.pack.add({ gh("j-hui/fidget.nvim") })
-  require("fidget").setup({
-    notification = {
-      override_vim_notify = true,
-    },
-  })
-
   vim.pack.add({ gh("mason-org/mason.nvim") })
   require("mason").setup()
 
@@ -188,7 +189,7 @@ end
 do
   vim.pack.add({ { src = gh("nvim-treesitter/nvim-treesitter"), version = "main" } })
 
-  local filetypes = { "lua", "toml", "json", "javascript", "zsh", "sh", "tex", "testttt" }
+  local filetypes = { "lua", "toml", "json", "javascript", "zsh", "sh", "tex" }
 
   local function treesitter_attach(buf, language)
     if language == "latex" then
