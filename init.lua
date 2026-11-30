@@ -95,7 +95,7 @@ end
 -- LSP
 do
   vim.pack.add({ gh("j-hui/fidget.nvim") })
-  require("fidget").setup({})
+  require("fidget").setup({ notification = { override_vim_notify = true } })
 
   vim.pack.add({ gh("mason-org/mason.nvim") })
   require("mason").setup()
