@@ -201,7 +201,7 @@ do
 
     vim.treesitter.start(buf, language)
     if vim.treesitter.query.get(language, "indents") then
-      vim.bo[buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+      vim.bo[buf].indentexpr = "v:lua.require('nvim-treesitter').indentexpr()"
     end
   end
 
