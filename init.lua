@@ -168,7 +168,7 @@ end
 do
   vim.pack.add({ gh("lervag/vimtex") })
   vim.g.vimtex_view_method = vim.fn.has("mac") == 1 and "skim" or "general"
-  vim.g.vimtex_mappings_disable = { ["n"] = { "K" } }
+  -- vim.g.vimtex_mappings_disable = { ["n"] = { "K" } }
 end
 
 -- autocomplete
