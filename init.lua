@@ -3,6 +3,7 @@ do
   vim.loader.enable()
 
   vim.g.mapleader = " "
+  vim.g.maplocalleader = "\\"
 
   vim.g.netrw_list_hide = "\\.DS_Store"
   vim.o.wildignore = ".DS_Store"
@@ -156,12 +157,18 @@ do
   vim.lsp.config("texlab", {
     settings = {
       texlab = {
-        build = { onSave = true },
         chktex = { onOpenAndSave = true },
       },
     },
   })
   vim.lsp.enable("texlab")
+end
+
+-- latex
+do
+  vim.pack.add({ gh("lervag/vimtex") })
+  vim.g.vimtex_view_method = vim.fn.has("mac") == 1 and "skim" or "general"
+  vim.g.vimtex_mappings_disable = { ["n"] = { "K" } }
 end
 
 -- autocomplete
@@ -187,6 +194,11 @@ do
   local filetypes = { "lua", "toml", "json", "javascript", "zsh", "sh", "tex" }
 
   local function treesitter_attach(buf, language)
+    if language == "latex" then
+      vim.treesitter.get_parser(buf, language):parse()
+      return
+    end
+
     vim.treesitter.start(buf, language)
     if vim.treesitter.query.get(language, "indents") then
       vim.bo[buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
@@ -201,15 +213,21 @@ do
       if vim.treesitter.language.add(lang) then
         treesitter_attach(buf, lang)
       else
-        require("nvim-treesitter").install(lang):await(function()
+        require("nvim-treesitter").install(lang):await(function(err, ok)
+          if err or not ok then
+            return
+          end
+
           if not vim.api.nvim_buf_is_valid(buf) then
             return
           end
+
           local new_ft = vim.bo[buf].filetype
           local new_lang = vim.treesitter.language.get_lang(new_ft)
           if lang ~= new_lang then
             return
           end
+
           treesitter_attach(buf, lang)
         end)
       end
