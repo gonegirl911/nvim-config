@@ -39,11 +39,7 @@ do
     float = { source = "if_many" },
     jump = {
       on_jump = function(_, bufnr)
-        vim.diagnostic.open_float({
-          bufnr = bufnr,
-          scope = "cursor",
-          focus = false,
-        })
+        vim.diagnostic.open_float({ bufnr = bufnr, scope = "cursor", focus = false })
       end,
     },
   })
@@ -86,16 +82,18 @@ do
   end, { desc = "Show available keybindings" })
 
   vim.pack.add({ gh("navarasu/onedark.nvim") })
-  require("onedark").setup({
-    style = "darker",
-  })
+  require("onedark").setup({ style = "darker" })
   vim.cmd.colorscheme("onedark")
 end
 
 -- LSP
 do
   vim.pack.add({ gh("j-hui/fidget.nvim") })
-  require("fidget").setup({ notification = { override_vim_notify = true } })
+  require("fidget").setup({
+    notification = {
+      override_vim_notify = true,
+    },
+  })
 
   vim.pack.add({ gh("mason-org/mason.nvim") })
   require("mason").setup()
@@ -190,7 +188,7 @@ end
 do
   vim.pack.add({ { src = gh("nvim-treesitter/nvim-treesitter"), version = "main" } })
 
-  local filetypes = { "lua", "toml", "json", "javascript", "zsh", "sh", "tex" }
+  local filetypes = { "lua", "toml", "json", "javascript", "zsh", "sh", "tex", "testttt" }
 
   local function treesitter_attach(buf, language)
     if language == "latex" then
