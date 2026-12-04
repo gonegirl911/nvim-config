@@ -54,6 +54,14 @@ end
 
 -- UX / UI plugins
 do
+  vim.pack.add({ gh("echasnovski/mini.nvim") })
+
+  vim.pack.add({ gh("folke/which-key.nvim") })
+  require("which-key").setup()
+  vim.keymap.set("n", "<leader>?", function()
+    require("which-key").show({ global = true })
+  end, { desc = "Show available keybindings" })
+
   vim.pack.add({ gh("j-hui/fidget.nvim") })
   require("fidget").setup({
     notification = {
@@ -61,20 +69,7 @@ do
     },
   })
 
-  vim.pack.add({ gh("echasnovski/mini.nvim") })
-
-  require("mini.git").setup()
-
-  require("mini.diff").setup({
-    view = { style = "sign" },
-  })
-
   require("mini.statusline").setup()
-
-  vim.pack.add({ gh("NMAC427/guess-indent.nvim") })
-  require("guess-indent").setup({})
-
-  require("mini.trailspace").setup()
 
   vim.pack.add({ gh("lukas-reineke/indent-blankline.nvim") })
   require("ibl").setup({
@@ -83,15 +78,21 @@ do
 
   vim.pack.add({ gh("HiPhish/rainbow-delimiters.nvim") })
 
-  vim.pack.add({ gh("folke/which-key.nvim") })
-  require("which-key").setup()
-  vim.keymap.set("n", "<leader>?", function()
-    require("which-key").show({ global = true })
-  end, { desc = "Show available keybindings" })
-
   vim.pack.add({ gh("navarasu/onedark.nvim") })
   require("onedark").setup({ style = "darker" })
   vim.cmd.colorscheme("onedark")
+
+  vim.pack.add({ gh("NMAC427/guess-indent.nvim") })
+  require("guess-indent").setup({})
+
+  require("mini.git").setup()
+
+  require("mini.diff").setup({
+    view = { style = "sign" },
+  })
+
+  vim.pack.add({ gh("MeanderingProgrammer/render-markdown.nvim") })
+  require("render-markdown").setup()
 end
 
 -- LSP
@@ -109,6 +110,10 @@ do
       "json-lsp",
       "shellcheck",
       "texlab",
+      "marksman",
+      "markdownlint-cli2",
+      "markdown-toc",
+      "prettier",
     },
   })
 
@@ -161,6 +166,8 @@ do
     },
   })
   vim.lsp.enable("texlab")
+
+  vim.lsp.enable("marksman")
 end
 
 -- latex
@@ -240,6 +247,7 @@ do
   require("lint").linters_by_ft = {
     zsh = vim.fn.executable("zsh") == 1 and { "zsh" } or {},
     sh = { "shellcheck" },
+    markdown = { "markdownlint-cli2" },
   }
 
   vim.api.nvim_create_autocmd("BufWritePost", {
@@ -252,22 +260,25 @@ end
 
 -- formatting
 do
-  vim.api.nvim_create_autocmd("BufWritePre", {
-    group = vim.api.nvim_create_augroup("trim-on-save", { clear = true }),
-    callback = function()
-      local trailspace = require("mini.trailspace")
-      trailspace.trim()
-      trailspace.trim_last_lines()
-    end,
-  })
+  vim.pack.add({ gh("stevearc/conform.nvim") })
+  require("conform").setup({
+    formatters = {
+      ["markdown-toc"] = {
+        condition = function(_, ctx)
+          for _, line in ipairs(vim.api.nvim_buf_get_lines(ctx.buf, 0, -1, false)) do
+            if line:find("<!%-%- toc %-%->") then
+              return true
+            end
+          end
 
-  vim.api.nvim_create_autocmd("BufWritePre", {
-    group = vim.api.nvim_create_augroup("format-on-save", { clear = true }),
-    callback = function(ev)
-      local clients = vim.lsp.get_clients({ bufnr = ev.buf, method = "textDocument/formatting" })
-      if #clients > 0 then
-        vim.lsp.buf.format({ bufnr = ev.buf })
-      end
-    end,
+          return false
+        end,
+      },
+    },
+    formatters_by_ft = {
+      markdown = { "markdownlint-cli2", "markdown-toc", "prettier" },
+      ["_"] = { "trim_whitespace", "trim_newlines" },
+    },
+    format_on_save = { lsp_format = "last" },
   })
 end
