@@ -141,9 +141,9 @@ do
 
   vim.lsp.config("taplo", {
     root_dir = function(bufnr, on_dir)
-      on_dir(
-        vim.fs.root(bufnr, { ".taplo.toml", "taplo.toml", ".git" }) or vim.fs.dirname(vim.api.nvim_buf_get_name(bufnr))
-      )
+      local root = vim.fs.root(bufnr, { ".taplo.toml", "taplo.toml", ".git" })
+      local dirname = vim.fs.dirname(vim.api.nvim_buf_get_name(bufnr))
+      on_dir(root or dirname)
     end,
   })
   vim.lsp.enable("taplo")
