@@ -196,7 +196,7 @@ end
 do
   vim.pack.add({ { src = gh("nvim-treesitter/nvim-treesitter"), version = "main" } })
 
-  local filetypes = { "lua", "toml", "json", "javascript", "zsh", "sh", "tex" }
+  local filetypes = { "lua", "toml", "json", "javascript", "zsh", "sh", "tex", "markdown" }
 
   local function treesitter_attach(buf, language)
     if language == "latex" then
@@ -219,21 +219,11 @@ do
         treesitter_attach(buf, lang)
       else
         require("nvim-treesitter").install(lang):await(function(err, ok)
-          if err or not ok then
+          if err or not ok or not vim.api.nvim_buf_is_valid(buf) then
             return
           end
 
-          if not vim.api.nvim_buf_is_valid(buf) then
-            return
-          end
-
-          local new_ft = vim.bo[buf].filetype
-          local new_lang = vim.treesitter.language.get_lang(new_ft)
-          if lang ~= new_lang then
-            return
-          end
-
-          treesitter_attach(buf, lang)
+          vim.api.nvim_exec_autocmds("FileType", { buffer = buf, modeline = false })
         end)
       end
     end,
@@ -263,6 +253,15 @@ do
   vim.pack.add({ gh("stevearc/conform.nvim") })
   require("conform").setup({
     formatters = {
+      ["trim_whitespace"] = {
+        condition = function(_, ctx)
+          if vim.bo[ctx.buf].filetype == "markdown" then
+            return false
+          end
+
+          return true
+        end,
+      },
       ["markdown-toc"] = {
         condition = function(_, ctx)
           for _, line in ipairs(vim.api.nvim_buf_get_lines(ctx.buf, 0, -1, false)) do
@@ -276,8 +275,8 @@ do
       },
     },
     formatters_by_ft = {
+      ["*"] = { "trim_whitespace", "trim_newlines" },
       markdown = { "markdownlint-cli2", "markdown-toc", "prettier" },
-      ["_"] = { "trim_whitespace", "trim_newlines" },
     },
     format_on_save = { lsp_format = "last" },
   })
