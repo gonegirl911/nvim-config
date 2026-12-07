@@ -170,7 +170,7 @@ do
   vim.lsp.enable("marksman")
 end
 
--- latex
+-- LaTeX
 do
   vim.pack.add({ gh("lervag/vimtex") })
   vim.g.vimtex_view_method = vim.fn.has("mac") == 1 and "galley" or "general"
