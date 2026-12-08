@@ -106,7 +106,7 @@ do
       "tree-sitter-cli",
       "lua-language-server",
       "stylua",
-      "taplo",
+      -- "taplo",
       "json-lsp",
       "shellcheck",
       "texlab",
@@ -179,7 +179,14 @@ end
 -- Rust
 do
   vim.pack.add({ { src = gh("Saecki/crates.nvim"), version = "stable" } })
-  require("crates").setup({})
+  require("crates").setup({
+    lsp = {
+      enabled = true,
+      -- hover = true,
+      completion = true,
+      actions = true,
+    },
+  })
 end
 
 -- autocomplete
