@@ -180,15 +180,16 @@ end
 do
   vim.pack.add({ { src = gh("saghen/blink.cmp"), version = vim.version.range("1.*") } })
   require("blink.cmp").setup({
-    completion = {
-      documentation = { auto_show = true, auto_show_delay_ms = 500 },
-    },
     sources = {
       default = { "lazydev", "lsp", "path", "snippets" },
       providers = {
         lazydev = { name = "LazyDev", module = "lazydev.integrations.blink", score_offset = 100 },
       },
     },
+    completion = {
+      documentation = { auto_show = true },
+    },
+    signature = { enabled = true },
   })
 end
 
