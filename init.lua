@@ -176,6 +176,12 @@ do
   vim.g.vimtex_view_method = vim.fn.has("mac") == 1 and "galley" or "general"
 end
 
+-- Rust
+do
+  vim.pack.add({ { src = gh("Saecki/crates.nvim"), version = "stable" } })
+  require("crates").setup({})
+end
+
 -- autocomplete
 do
   vim.pack.add({ { src = gh("saghen/blink.cmp"), version = vim.version.range("1.*") } })
@@ -195,7 +201,7 @@ end
 
 -- Tree-sitter
 do
-  vim.pack.add({ { src = gh("nvim-treesitter/nvim-treesitter"), version = "main" } })
+  vim.pack.add({ gh("nvim-treesitter/nvim-treesitter") })
 
   local filetypes = { "lua", "toml", "json", "javascript", "zsh", "sh", "tex", "markdown" }
 
