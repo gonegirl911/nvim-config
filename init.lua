@@ -1,7 +1,7 @@
+vim.loader.enable()
+
 -- options
 do
-  vim.loader.enable()
-
   vim.g.mapleader = " "
   vim.g.maplocalleader = "\\"
 
@@ -30,6 +30,30 @@ local function gh(repo)
   return "https://github.com/" .. repo
 end
 
+-- plugin hooks
+do
+  vim.api.nvim_create_autocmd("PackChanged", {
+    group = vim.api.nvim_create_augroup("plugin-update", {}),
+    callback = function(ev)
+      if ev.data.kind ~= "update" then
+        return
+      end
+
+      if ev.data.spec.name == "nvim-treesitter" then
+        if not ev.data.active then
+          vim.cmd.packadd("nvim-treesitter")
+        end
+        vim.cmd("TSUpdate")
+      end
+    end,
+  })
+end
+
+-- mini.nvim
+do
+  vim.pack.add({ gh("nvim-mini/mini.nvim") })
+end
+
 -- keymaps
 do
   vim.pack.add({ gh("m4xshen/hardtime.nvim") })
@@ -54,7 +78,13 @@ end
 
 -- UX / UI plugins
 do
-  vim.pack.add({ gh("echasnovski/mini.nvim") })
+  vim.pack.add({ gh("NMAC427/guess-indent.nvim") })
+  require("guess-indent").setup({})
+
+  vim.pack.add({ gh("MunifTanjim/nui.nvim") })
+
+  require("mini.icons").setup()
+  MiniIcons.mock_nvim_web_devicons()
 
   vim.pack.add({ gh("folke/which-key.nvim") })
   require("which-key").setup()
@@ -81,18 +111,15 @@ do
   vim.pack.add({ gh("navarasu/onedark.nvim") })
   require("onedark").setup({ style = "darker" })
   vim.cmd.colorscheme("onedark")
+end
 
-  vim.pack.add({ gh("NMAC427/guess-indent.nvim") })
-  require("guess-indent").setup({})
-
+-- Git
+do
   require("mini.git").setup()
 
   require("mini.diff").setup({
     view = { style = "sign" },
   })
-
-  vim.pack.add({ gh("MeanderingProgrammer/render-markdown.nvim") })
-  require("render-markdown").setup()
 end
 
 -- LSP
@@ -104,6 +131,7 @@ do
   require("mason-tool-installer").setup({
     ensure_installed = {
       "tree-sitter-cli",
+      "prettier",
       "lua-language-server",
       "stylua",
       -- "taplo",
@@ -113,7 +141,6 @@ do
       "marksman",
       "markdownlint-cli2",
       "markdown-toc",
-      "prettier",
     },
   })
 
@@ -129,11 +156,6 @@ do
       client.server_capabilities.documentFormattingProvider = false
       client.server_capabilities.documentRangeFormattingProvider = false
     end,
-    settings = {
-      Lua = {
-        hint = { enable = false },
-      },
-    },
   })
   vim.lsp.enable("lua_ls")
 
@@ -176,6 +198,11 @@ do
   vim.g.vimtex_view_method = vim.fn.has("mac") == 1 and "galley" or "general"
 end
 
+-- Markdown
+do
+  vim.pack.add({ gh("MeanderingProgrammer/render-markdown.nvim") })
+end
+
 -- Rust
 do
   vim.pack.add({ { src = gh("Saecki/crates.nvim"), version = "stable" } })
@@ -210,14 +237,9 @@ end
 do
   vim.pack.add({ gh("nvim-treesitter/nvim-treesitter") })
 
-  local filetypes = { "lua", "toml", "json", "javascript", "zsh", "sh", "tex", "markdown" }
+  local filetypes = { "lua", "toml", "json", "javascript", "zsh", "sh", "markdown" }
 
   local function treesitter_attach(buf, language)
-    if language == "latex" then
-      vim.treesitter.get_parser(buf, language):parse()
-      return
-    end
-
     vim.treesitter.start(buf, language)
     if vim.treesitter.query.get(language, "indents") then
       vim.bo[buf].indentexpr = "v:lua.require('nvim-treesitter').indentexpr()"
@@ -225,6 +247,7 @@ do
   end
 
   vim.api.nvim_create_autocmd("FileType", {
+    group = vim.api.nvim_create_augroup("treesitter-attach", {}),
     pattern = filetypes,
     callback = function(args)
       local buf, ft = args.buf, args.match
@@ -255,7 +278,7 @@ do
   }
 
   vim.api.nvim_create_autocmd("BufWritePost", {
-    group = vim.api.nvim_create_augroup("lint-on-save", { clear = true }),
+    group = vim.api.nvim_create_augroup("lint-on-save", {}),
     callback = function()
       require("lint").try_lint()
     end,
@@ -267,13 +290,10 @@ do
   vim.pack.add({ gh("stevearc/conform.nvim") })
   require("conform").setup({
     formatters = {
-      ["trim_whitespace"] = {
+      trim_whitespace = {
         condition = function(_, ctx)
-          if vim.bo[ctx.buf].filetype == "markdown" then
-            return false
-          end
-
-          return true
+          local ft = vim.bo[ctx.buf].filetype
+          return ft ~= "markdown"
         end,
       },
       ["markdown-toc"] = {
@@ -289,8 +309,8 @@ do
       },
     },
     formatters_by_ft = {
-      ["*"] = { "trim_whitespace", "trim_newlines" },
-      markdown = { "markdownlint-cli2", "markdown-toc", "prettier" },
+      ["*"] = { "trim_newlines", "trim_whitespace" },
+      markdown = { "markdown-toc", "prettier", "markdownlint-cli2" },
     },
     format_on_save = { lsp_format = "last" },
   })
