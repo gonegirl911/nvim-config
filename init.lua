@@ -149,8 +149,6 @@ do
   vim.pack.add({ gh("folke/lazydev.nvim") })
   require("lazydev").setup()
 
-  vim.pack.add({ gh("b0o/schemastore.nvim") })
-
   vim.lsp.config("lua_ls", {
     on_init = function(client)
       client.server_capabilities.documentFormattingProvider = false
@@ -169,6 +167,8 @@ do
     end,
   })
   vim.lsp.enable("taplo")
+
+  vim.pack.add({ gh("b0o/schemastore.nvim") })
 
   vim.lsp.config("jsonls", {
     settings = {
