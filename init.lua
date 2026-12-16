@@ -168,14 +168,12 @@ do
   })
   vim.lsp.enable("taplo")
 
-  vim.pack.add({ gh("b0o/schemastore.nvim") })
-
   vim.lsp.config("jsonls", {
+    before_init = function(_, config)
+      config.settings.json.schemas = require("schemastore").json.schemas()
+    end,
     settings = {
-      json = {
-        schemas = require("schemastore").json.schemas(),
-        validate = { enable = true },
-      },
+      json = { validate = { enable = true } },
     },
   })
   vim.lsp.enable("jsonls")
@@ -206,13 +204,20 @@ end
 -- Rust
 do
   vim.pack.add({ { src = gh("Saecki/crates.nvim"), version = "stable" } })
-  require("crates").setup({
-    lsp = {
-      enabled = true,
-      -- hover = true,
-      completion = true,
-      actions = true,
-    },
+  vim.api.nvim_create_autocmd("BufRead", {
+    group = vim.api.nvim_create_augroup("crates-setup", {}),
+    pattern = "Cargo.toml",
+    once = true,
+    callback = function()
+      require("crates").setup({
+        lsp = {
+          enabled = true,
+          -- hover = true,
+          completion = true,
+          actions = true,
+        },
+      })
+    end,
   })
 end
 
