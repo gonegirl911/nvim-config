@@ -168,6 +168,8 @@ do
   })
   vim.lsp.enable("taplo")
 
+  vim.pack.add({ gh("b0o/schemastore.nvim") })
+
   vim.lsp.config("jsonls", {
     before_init = function(_, config)
       config.settings.json.schemas = require("schemastore").json.schemas()
