@@ -20,6 +20,9 @@ do
   vim.o.shiftwidth = 4
   vim.o.tabstop = 4
 
+  vim.o.ignorecase = true
+  vim.o.smartcase = true
+
   vim.o.undofile = true
   vim.o.swapfile = false
 
@@ -56,8 +59,16 @@ end
 
 -- keymaps
 do
+  local map = vim.keymap.set
+
   vim.pack.add({ gh("m4xshen/hardtime.nvim") })
   require("hardtime").setup()
+
+  vim.pack.add({ gh("folke/which-key.nvim") })
+  require("which-key").setup()
+  vim.keymap.set("n", "<leader>?", function()
+    require("which-key").show({ global = true })
+  end, { desc = "Show available keybindings" })
 
   vim.diagnostic.config({
     severity_sort = true,
@@ -68,12 +79,50 @@ do
       end,
     },
   })
-  vim.keymap.set(
-    "n",
-    "<leader>dl",
-    vim.diagnostic.setloclist,
-    { desc = "Add buffer [D]iagnostics to the location [L]ist" }
-  )
+  map("n", "<leader>dl", vim.diagnostic.setloclist, { desc = "Add buffer diagnostics to the location list" })
+
+  map("n", "<Esc>", "<cmd>nohlsearch<CR>", { desc = "Clear search highlights" })
+
+  require("mini.surround").setup()
+
+  require("mini.ai").setup()
+
+  vim.api.nvim_create_autocmd("LspAttach", {
+    group = vim.api.nvim_create_augroup("lsp-keymaps", {}),
+    callback = function(ev)
+      local client = vim.lsp.get_client_by_id(ev.data.client_id)
+      if not client then
+        return
+      end
+
+      if client:supports_method("textDocument/definition") then
+        map("n", "gd", vim.lsp.buf.definition, { buffer = ev.buf, desc = "Go to definition" })
+      end
+      if client:supports_method("textDocument/declaration") then
+        map("n", "gD", vim.lsp.buf.declaration, { buffer = ev.buf, desc = "Go to declaration" })
+      end
+    end,
+  })
+
+  vim.pack.add({ gh("ibhagwan/fzf-lua") })
+  local fzf = require("fzf-lua")
+  fzf.setup()
+  map("n", "<leader>sb", fzf.buffers, { desc = "Search buffers" })
+  map("n", "<leader>sf", fzf.files, { desc = "Search files" })
+  map("n", "<leader>sg", fzf.live_grep, { desc = "Search by grep" })
+  map("n", "<leader>sgs", fzf.git_status, { desc = "Search git status" })
+  map("n", "<leader>sgd", fzf.git_diff, { desc = "Search git diff" })
+
+  vim.pack.add({ gh("stevearc/oil.nvim") })
+  local oil = require("oil")
+  oil.setup({
+    view_options = {
+      is_hidden_file = function(name, _)
+        return name == ".DS_Store"
+      end,
+    },
+  })
+  map("n", "-", oil.open, { desc = "Open parent directory" })
 end
 
 -- UX / UI plugins
@@ -85,12 +134,6 @@ do
 
   require("mini.icons").setup()
   MiniIcons.mock_nvim_web_devicons()
-
-  vim.pack.add({ gh("folke/which-key.nvim") })
-  require("which-key").setup()
-  vim.keymap.set("n", "<leader>?", function()
-    require("which-key").show({ global = true })
-  end, { desc = "Show available keybindings" })
 
   vim.pack.add({ gh("j-hui/fidget.nvim") })
   require("fidget").setup({
