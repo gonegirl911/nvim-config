@@ -5,7 +5,6 @@ do
   vim.g.mapleader = " "
   vim.g.maplocalleader = "\\"
 
-  vim.g.netrw_list_hide = "\\.DS_Store"
   vim.o.wildignore = ".DS_Store"
 
   vim.o.number = true
@@ -85,7 +84,22 @@ do
 
   require("mini.surround").setup()
 
-  require("mini.ai").setup()
+  vim.pack.add({ gh("nvim-treesitter/nvim-treesitter-textobjects") })
+  local ai = require("mini.ai")
+  ai.setup({
+    n_lines = 500,
+    search_method = "cover",
+    custom_textobjects = {
+      c = ai.gen_spec.treesitter({ a = "@class.outer", i = "@class.inner" }),
+      f = ai.gen_spec.treesitter({ a = "@function.outer", i = "@function.inner" }),
+      o = ai.gen_spec.treesitter({
+        a = { "@block.outer", "@conditional.outer", "@loop.outer" },
+        i = { "@block.inner", "@conditional.inner", "@loop.inner" },
+      }),
+      u = ai.gen_spec.function_call(),
+      U = ai.gen_spec.function_call({ name_pattern = "[%w_]" }),
+    },
+  })
 
   vim.api.nvim_create_autocmd("LspAttach", {
     group = vim.api.nvim_create_augroup("lsp-keymaps", {}),
@@ -215,10 +229,16 @@ do
 
   vim.lsp.config("jsonls", {
     before_init = function(_, config)
-      config.settings.json.schemas = require("schemastore").json.schemas()
+      config.settings = vim.tbl_deep_extend("force", config.settings or {}, {
+        json = {
+          schemas = require("schemastore").json.schemas(),
+        },
+      })
     end,
     settings = {
-      json = { validate = { enable = true } },
+      json = {
+        validate = { enable = true },
+      },
     },
   })
   vim.lsp.enable("jsonls")
@@ -292,7 +312,9 @@ do
   local function treesitter_attach(buf, language)
     vim.treesitter.start(buf, language)
     if vim.treesitter.query.get(language, "indents") then
-      vim.bo[buf].indentexpr = "v:lua.require('nvim-treesitter').indentexpr()"
+      vim.bo[buf].indentexpr = function()
+        return require("nvim-treesitter").indentexpr()
+      end
     end
   end
 
