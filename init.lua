@@ -15,12 +15,17 @@ do
 
   vim.o.showmode = false
 
+  vim.o.foldlevelstart = 99
+  vim.o.foldopen = "mark,percent,quickfix,search,tag,undo"
+
   vim.o.expandtab = true
   vim.o.shiftwidth = 4
   vim.o.tabstop = 4
 
   vim.o.ignorecase = true
   vim.o.smartcase = true
+
+  vim.opt.diffopt:append("algorithm:histogram")
 
   vim.o.undofile = true
   vim.o.swapfile = false
@@ -32,7 +37,7 @@ local function gh(repo)
   return "https://github.com/" .. repo
 end
 
--- plugin hooks
+-- plugin autocommands
 do
   vim.api.nvim_create_autocmd("PackChanged", {
     group = vim.api.nvim_create_augroup("plugin-update", {}),
@@ -51,9 +56,15 @@ do
   })
 end
 
--- mini.nvim
+-- base plugins
 do
   vim.pack.add({ gh("nvim-mini/mini.nvim") })
+
+  -- hardtime.nvim
+  vim.pack.add({ gh("MunifTanjim/nui.nvim") })
+
+  -- nvim-ufo
+  vim.pack.add({ gh("kevinhwang91/promise-async") })
 end
 
 -- keymaps
@@ -65,22 +76,9 @@ do
 
   vim.pack.add({ gh("folke/which-key.nvim") })
   require("which-key").setup()
-  vim.keymap.set("n", "<leader>?", function()
+  map("n", "<leader>?", function()
     require("which-key").show({ global = true })
   end, { desc = "Show available keybindings" })
-
-  vim.diagnostic.config({
-    severity_sort = true,
-    float = { source = "if_many" },
-    jump = {
-      on_jump = function(_, bufnr)
-        vim.diagnostic.open_float({ bufnr = bufnr, scope = "cursor", focus = false })
-      end,
-    },
-  })
-  map("n", "<leader>dl", vim.diagnostic.setloclist, { desc = "Add buffer diagnostics to the location list" })
-
-  map("n", "<Esc>", "<cmd>nohlsearch<CR>", { desc = "Clear search highlights" })
 
   require("mini.surround").setup()
 
@@ -101,55 +99,29 @@ do
     },
   })
 
-  vim.api.nvim_create_autocmd("LspAttach", {
-    group = vim.api.nvim_create_augroup("lsp-keymaps", {}),
-    callback = function(ev)
-      local client = vim.lsp.get_client_by_id(ev.data.client_id)
-      if not client then
-        return
-      end
+  map("n", "<Esc>", "<cmd>nohlsearch<CR>", { desc = "Clear search highlights" })
 
-      if client:supports_method("textDocument/definition") then
-        map("n", "gd", vim.lsp.buf.definition, { buffer = ev.buf, desc = "Go to definition" })
-      end
-      if client:supports_method("textDocument/declaration") then
-        map("n", "gD", vim.lsp.buf.declaration, { buffer = ev.buf, desc = "Go to declaration" })
-      end
-    end,
-  })
-
-  vim.pack.add({ gh("ibhagwan/fzf-lua") })
-  local fzf = require("fzf-lua")
-  fzf.setup({
-    git = {
-      -- lua= require("fzf-lua.config").globals.git.diff
-      diff = { preview = "git diff --color=always {ref1} {ref} -- {file}" },
-    },
-  })
-  map("n", "<leader>sb", fzf.buffers, { desc = "Search buffers" })
-  map("n", "<leader>sf", fzf.files, { desc = "Search files" })
-  map("n", "<leader>sg", fzf.live_grep, { desc = "Search by grep" })
-  map("n", "<leader>gs", fzf.git_status, { desc = "Git status" })
-  map("n", "<leader>gd", fzf.git_diff, { desc = "Git diff" })
-
-  vim.pack.add({ gh("stevearc/oil.nvim") })
-  local oil = require("oil")
-  oil.setup({
-    view_options = {
-      is_hidden_file = function(name, _)
-        return name == ".DS_Store"
+  vim.diagnostic.config({
+    severity_sort = true,
+    float = { source = "if_many" },
+    jump = {
+      on_jump = function(_, bufnr)
+        vim.diagnostic.open_float({ bufnr = bufnr, scope = "cursor", focus = false })
       end,
     },
   })
-  map("n", "-", oil.open, { desc = "Open parent directory" })
+
+  map("t", "<Esc><Esc>", "<C-\\><C-n>", { desc = "Exit terminal mode" })
+  map("n", "<C-h>", "<C-w><C-h>", { desc = "Move focus to the left window" })
+  map("n", "<C-l>", "<C-w><C-l>", { desc = "Move focus to the right window" })
+  map("n", "<C-j>", "<C-w><C-j>", { desc = "Move focus to the lower window" })
+  map("n", "<C-k>", "<C-w><C-k>", { desc = "Move focus to the upper window" })
 end
 
--- UX / UI plugins
+-- UX / UI
 do
   vim.pack.add({ gh("NMAC427/guess-indent.nvim") })
   require("guess-indent").setup({})
-
-  vim.pack.add({ gh("MunifTanjim/nui.nvim") })
 
   require("mini.icons").setup()
   MiniIcons.mock_nvim_web_devicons()
@@ -170,17 +142,73 @@ do
 
   vim.pack.add({ gh("HiPhish/rainbow-delimiters.nvim") })
 
+  vim.pack.add({ gh("kevinhwang91/nvim-ufo") })
+  require("ufo").setup({
+    close_fold_kinds_for_ft = {
+      default = { "imports" },
+    },
+  })
+
+  vim.api.nvim_create_autocmd("TextYankPost", {
+    group = vim.api.nvim_create_augroup("highlight-yank", {}),
+    callback = function()
+      vim.hl.hl_op({
+        higroup = "Visual",
+      })
+    end,
+  })
+
   vim.pack.add({ gh("navarasu/onedark.nvim") })
   require("onedark").setup({ style = "darker" })
   vim.cmd.colorscheme("onedark")
 end
 
+-- navigation
+do
+  local map = vim.keymap.set
+
+  vim.pack.add({ gh("ibhagwan/fzf-lua") })
+  local fzf = require("fzf-lua")
+  fzf.setup({
+    git = {
+      -- lua= require("fzf-lua.config").globals.git.diff
+      diff = { preview = "git diff --color=always {ref1} {ref} -- {file}" },
+    },
+  })
+  map("n", "<leader>sb", fzf.buffers, { desc = "Search buffers" })
+  map("n", "<leader>sf", fzf.files, { desc = "Search files" })
+  map("n", "<leader>sg", fzf.live_grep, { desc = "Search by grep" })
+  map("n", "<leader>gs", fzf.git_status, { desc = "Git status" })
+  map("n", "<leader>gd", fzf.git_diff, { desc = "Git diff" })
+  map("n", "<localleader>sd", fzf.lsp_document_diagnostics, { desc = "Search document diagnostics" })
+  map("n", "<leader>sd", fzf.lsp_workspace_diagnostics, { desc = "Search workspace diagnostics" })
+
+  vim.pack.add({ gh("stevearc/oil.nvim") })
+  local oil = require("oil")
+  oil.setup({
+    view_options = {
+      is_hidden_file = function(name, _)
+        return name == ".DS_Store"
+      end,
+    },
+  })
+  map("n", "-", oil.open, { desc = "Open parent directory" })
+end
+
 -- Git
 do
-  require("mini.git").setup()
+  vim.pack.add({ gh("lewis6991/gitsigns.nvim") })
+  require("gitsigns").setup({
+    on_attach = function(bufnr)
+      local gitsigns = require("gitsigns")
+      local map = vim.keymap.set
 
-  require("mini.diff").setup({
-    view = { style = "sign" },
+      map("n", "<localleader>hr", gitsigns.reset_hunk, { buf = bufnr, desc = "Reset hunk" })
+      map("v", "<localleader>hr", function()
+        gitsigns.reset_hunk({ vim.fn.line("."), vim.fn.line("v") })
+      end, { buf = bufnr, desc = "Reset hunk" })
+      map("n", "<localleader>hd", gitsigns.diffthis, { buf = bufnr, desc = "Diff against the index" })
+    end,
   })
 end
 
@@ -203,6 +231,7 @@ do
       "marksman",
       "markdownlint-cli2",
       "markdown-toc",
+      "wgsl-analyzer",
     },
   })
 
@@ -258,6 +287,35 @@ do
   vim.lsp.enable("texlab")
 
   vim.lsp.enable("marksman")
+
+  vim.lsp.enable("wgsl_analyzer")
+end
+
+-- LSP autocommands
+do
+  vim.api.nvim_create_autocmd("LspAttach", {
+    group = vim.api.nvim_create_augroup("lsp-keymaps", {}),
+    callback = function(ev)
+      local client = vim.lsp.get_client_by_id(ev.data.client_id)
+      if not client then
+        return
+      end
+
+      if client:supports_method("textDocument/definition", ev.buf) then
+        vim.keymap.set("n", "gd", vim.lsp.buf.definition, { buf = ev.buf, desc = "Go to definition" })
+      end
+      if client:supports_method("textDocument/declaration", ev.buf) then
+        vim.keymap.set("n", "gD", vim.lsp.buf.declaration, { buf = ev.buf, desc = "Go to declaration" })
+      end
+
+      if client:supports_method("textDocument/inlayHint", ev.buf) then
+        vim.keymap.set("n", "<localleader>th", function()
+          local filter = { bufnr = ev.buf }
+          vim.lsp.inlay_hint.enable(not vim.lsp.inlay_hint.is_enabled(filter), filter)
+        end, { buf = ev.buf, desc = "Toggle inlay hints" })
+      end
+    end,
+  })
 end
 
 -- LaTeX
@@ -273,6 +331,38 @@ end
 
 -- Rust
 do
+  vim.g.rustaceanvim = {
+    server = {
+      on_attach = function(_, bufnr)
+        vim.keymap.set("n", "<localleader>em", function()
+          vim.cmd.RustLsp("expandMacro")
+        end, { buf = bufnr, desc = "Expand macros recursively" })
+      end,
+      default_settings = {
+        ["rust-analyzer"] = {
+          check = { command = "clippy" },
+          cargo = { allFeatures = true },
+          hover = {
+            memoryLayout = {
+              size = "decimal",
+              alignment = "decimal",
+              offset = "decimal",
+            },
+          },
+          inlayHints = {
+            typeHints = { hideNamedConstructor = true },
+            closingBraceHints = { enable = false },
+            lifetimeElisionHints = {
+              enable = "skip_trivial",
+              useParameterNames = true,
+            },
+          },
+        },
+      },
+    },
+  }
+  vim.pack.add({ { src = gh("mrcjkb/rustaceanvim"), version = vim.version.range("9.*") } })
+
   vim.pack.add({ { src = gh("Saecki/crates.nvim"), version = "stable" } })
   vim.api.nvim_create_autocmd("BufRead", {
     group = vim.api.nvim_create_augroup("crates-setup", {}),
@@ -289,6 +379,11 @@ do
       })
     end,
   })
+end
+
+-- WGSL
+do
+  vim.filetype.add({ extension = { wesl = "wgsl" } })
 end
 
 -- autocomplete
@@ -312,7 +407,7 @@ end
 do
   vim.pack.add({ gh("nvim-treesitter/nvim-treesitter") })
 
-  local filetypes = { "lua", "toml", "json", "javascript", "zsh", "sh", "markdown" }
+  local filetypes = { "lua", "toml", "json", "javascript", "zsh", "sh", "markdown", "rust", "wgsl" }
 
   local function treesitter_attach(buf, language)
     vim.treesitter.start(buf, language)
