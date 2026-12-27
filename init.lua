@@ -16,6 +16,7 @@ do
   vim.o.showmode = false
 
   vim.o.foldlevelstart = 99
+  vim.o.foldlevel = 99
   vim.o.foldopen = "mark,percent,quickfix,search,tag,undo"
 
   vim.o.expandtab = true
@@ -120,6 +121,8 @@ end
 
 -- UX / UI
 do
+  local map = vim.keymap.set
+
   vim.pack.add({ gh("NMAC427/guess-indent.nvim") })
   require("guess-indent").setup({})
 
@@ -143,11 +146,16 @@ do
   vim.pack.add({ gh("HiPhish/rainbow-delimiters.nvim") })
 
   vim.pack.add({ gh("kevinhwang91/nvim-ufo") })
-  require("ufo").setup({
+  local ufo = require("ufo")
+  ufo.setup({
     close_fold_kinds_for_ft = {
       default = { "imports" },
     },
   })
+  map("n", "zr", ufo.openFoldsExceptKinds, { desc = "Open folds except excluded kinds" })
+  map("n", "zR", ufo.openAllFolds, { desc = "Open all folds" })
+  map("n", "zm", ufo.closeFoldsWith, { desc = "Close folds deeper than level (v:count by default)" })
+  map("n", "zM", ufo.closeAllFolds, { desc = "Close all folds" })
 
   vim.api.nvim_create_autocmd("TextYankPost", {
     group = vim.api.nvim_create_augroup("highlight-yank", {}),
@@ -432,7 +440,7 @@ do
             return
           end
 
-          vim.api.nvim_exec_autocmds("FileType", { buffer = buf, modeline = false })
+          vim.api.nvim_exec_autocmds("FileType", { buf = buf, modeline = false })
         end)
       end
     end,
