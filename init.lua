@@ -113,10 +113,10 @@ do
   })
 
   map("t", "<Esc><Esc>", "<C-\\><C-n>", { desc = "Exit terminal mode" })
-  map("n", "<C-h>", "<C-w><C-h>", { desc = "Move focus to the left window" })
-  map("n", "<C-l>", "<C-w><C-l>", { desc = "Move focus to the right window" })
-  map("n", "<C-j>", "<C-w><C-j>", { desc = "Move focus to the lower window" })
-  map("n", "<C-k>", "<C-w><C-k>", { desc = "Move focus to the upper window" })
+  map("n", "<C-h>", "<C-w><C-h>", { desc = "Move focus to left window" })
+  map("n", "<C-l>", "<C-w><C-l>", { desc = "Move focus to right window" })
+  map("n", "<C-j>", "<C-w><C-j>", { desc = "Move focus to lower window" })
+  map("n", "<C-k>", "<C-w><C-k>", { desc = "Move focus to upper window" })
 end
 
 -- UX / UI
@@ -152,10 +152,10 @@ do
       default = { "imports" },
     },
   })
-  map("n", "zr", ufo.openFoldsExceptKinds, { desc = "Open folds except excluded kinds" })
-  map("n", "zR", ufo.openAllFolds, { desc = "Open all folds" })
-  map("n", "zm", ufo.closeFoldsWith, { desc = "Close folds deeper than level (v:count by default)" })
-  map("n", "zM", ufo.closeAllFolds, { desc = "Close all folds" })
+  map({ "n", "x" }, "zr", ufo.openFoldsExceptKinds, { desc = "Open folds except excluded kinds" })
+  map({ "n", "x" }, "zR", ufo.openAllFolds, { desc = "Open all folds" })
+  map({ "n", "x" }, "zm", ufo.closeFoldsWith, { desc = "Close folds deeper than level (v:count by default)" })
+  map({ "n", "x" }, "zM", ufo.closeAllFolds, { desc = "Close all folds" })
 
   vim.api.nvim_create_autocmd("TextYankPost", {
     group = vim.api.nvim_create_augroup("highlight-yank", {}),
@@ -212,7 +212,7 @@ do
       local map = vim.keymap.set
 
       map("n", "<localleader>hr", gitsigns.reset_hunk, { buf = bufnr, desc = "Reset hunk" })
-      map("v", "<localleader>hr", function()
+      map("x", "<localleader>hr", function()
         gitsigns.reset_hunk({ vim.fn.line("."), vim.fn.line("v") })
       end, { buf = bufnr, desc = "Reset hunk" })
       map("n", "<localleader>hd", gitsigns.diffthis, { buf = bufnr, desc = "Diff against the index" })
