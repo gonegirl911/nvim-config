@@ -129,8 +129,8 @@ do
   map("n", "<leader>sb", fzf.buffers, { desc = "Search buffers" })
   map("n", "<leader>sf", fzf.files, { desc = "Search files" })
   map("n", "<leader>sg", fzf.live_grep, { desc = "Search by grep" })
-  map("n", "<leader>sgs", fzf.git_status, { desc = "Search git status" })
-  map("n", "<leader>sgd", fzf.git_diff, { desc = "Search git diff" })
+  map("n", "<leader>gs", fzf.git_status, { desc = "Git status" })
+  map("n", "<leader>gd", fzf.git_diff, { desc = "Git diff" })
 
   vim.pack.add({ gh("stevearc/oil.nvim") })
   local oil = require("oil")
