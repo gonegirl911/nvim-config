@@ -5,6 +5,8 @@ do
   vim.g.mapleader = " "
   vim.g.maplocalleader = "\\"
 
+  vim.o.showmode = false
+
   vim.o.wildignore = ".DS_Store"
 
   vim.o.number = true
@@ -12,8 +14,6 @@ do
   vim.o.signcolumn = "yes"
 
   vim.o.wrap = false
-
-  vim.o.showmode = false
 
   vim.o.foldlevelstart = 99
   vim.o.foldlevel = 99
@@ -68,6 +68,14 @@ do
   vim.pack.add({ gh("kevinhwang91/promise-async") })
 end
 
+-- color schemes
+do
+  vim.pack.add({ gh("navarasu/onedark.nvim") })
+  require("onedark").setup({ style = "darker" })
+
+  vim.cmd.colorscheme("onedark")
+end
+
 -- keymaps
 do
   local map = vim.keymap.set
@@ -81,36 +89,7 @@ do
     require("which-key").show({ global = true })
   end, { desc = "Show available keybindings" })
 
-  require("mini.surround").setup()
-
-  vim.pack.add({ gh("nvim-treesitter/nvim-treesitter-textobjects") })
-  local ai = require("mini.ai")
-  ai.setup({
-    n_lines = 500,
-    search_method = "cover",
-    custom_textobjects = {
-      c = ai.gen_spec.treesitter({ a = "@class.outer", i = "@class.inner" }),
-      f = ai.gen_spec.treesitter({ a = "@function.outer", i = "@function.inner" }),
-      o = ai.gen_spec.treesitter({
-        a = { "@block.outer", "@conditional.outer", "@loop.outer" },
-        i = { "@block.inner", "@conditional.inner", "@loop.inner" },
-      }),
-      u = ai.gen_spec.function_call(),
-      U = ai.gen_spec.function_call({ name_pattern = "[%w_]" }),
-    },
-  })
-
   map("n", "<Esc>", "<cmd>nohlsearch<CR>", { desc = "Clear search highlights" })
-
-  vim.diagnostic.config({
-    severity_sort = true,
-    float = { source = "if_many" },
-    jump = {
-      on_jump = function(_, bufnr)
-        vim.diagnostic.open_float({ bufnr = bufnr, scope = "cursor", focus = false })
-      end,
-    },
-  })
 
   map("t", "<Esc><Esc>", "<C-\\><C-n>", { desc = "Exit terminal mode" })
   map("n", "<C-h>", "<C-w><C-h>", { desc = "Move focus to left window" })
@@ -123,11 +102,10 @@ end
 do
   local map = vim.keymap.set
 
-  vim.pack.add({ gh("NMAC427/guess-indent.nvim") })
-  require("guess-indent").setup({})
-
   require("mini.icons").setup()
   MiniIcons.mock_nvim_web_devicons()
+
+  require("mini.statusline").setup()
 
   vim.pack.add({ gh("j-hui/fidget.nvim") })
   require("fidget").setup({
@@ -135,8 +113,6 @@ do
       override_vim_notify = true,
     },
   })
-
-  require("mini.statusline").setup()
 
   vim.pack.add({ gh("lukas-reineke/indent-blankline.nvim") })
   require("ibl").setup({
@@ -154,7 +130,7 @@ do
   })
   map({ "n", "x" }, "zr", ufo.openFoldsExceptKinds, { desc = "Open folds except excluded kinds" })
   map({ "n", "x" }, "zR", ufo.openAllFolds, { desc = "Open all folds" })
-  map({ "n", "x" }, "zm", ufo.closeFoldsWith, { desc = "Close folds deeper than level (v:count by default)" })
+  map({ "n", "x" }, "zm", ufo.closeFoldsWith, { desc = "Close folds deeper than level" })
   map({ "n", "x" }, "zM", ufo.closeAllFolds, { desc = "Close all folds" })
 
   vim.api.nvim_create_autocmd("TextYankPost", {
@@ -166,9 +142,33 @@ do
     end,
   })
 
-  vim.pack.add({ gh("navarasu/onedark.nvim") })
-  require("onedark").setup({ style = "darker" })
-  vim.cmd.colorscheme("onedark")
+  vim.diagnostic.config({
+    severity_sort = true,
+    float = { source = "if_many" },
+    jump = {
+      on_jump = function(_, bufnr)
+        vim.diagnostic.open_float({ bufnr = bufnr, scope = "cursor", focus = false })
+      end,
+    },
+  })
+end
+
+-- editing
+do
+  require("mini.surround").setup()
+
+  local ai = require("mini.ai")
+  ai.setup({
+    n_lines = 500,
+    search_method = "cover",
+    custom_textobjects = {
+      u = ai.gen_spec.function_call(),
+      U = ai.gen_spec.function_call({ name_pattern = "[%w_]" }),
+    },
+  })
+
+  vim.pack.add({ gh("NMAC427/guess-indent.nvim") })
+  require("guess-indent").setup({})
 end
 
 -- navigation
@@ -220,7 +220,7 @@ do
   })
 end
 
--- LSP
+-- Mason
 do
   vim.pack.add({ gh("mason-org/mason.nvim") })
   require("mason").setup()
@@ -242,7 +242,61 @@ do
       "wgsl-analyzer",
     },
   })
+end
 
+-- Tree-sitter
+do
+  vim.pack.add({ gh("nvim-treesitter/nvim-treesitter") })
+
+  local filetypes = { "lua", "toml", "json", "javascript", "zsh", "sh", "markdown", "rust", "wgsl" }
+
+  local function treesitter_attach(buf, language)
+    vim.treesitter.start(buf, language)
+    if vim.treesitter.query.get(language, "indents") then
+      vim.bo[buf].indentexpr = function()
+        return require("nvim-treesitter").indentexpr()
+      end
+    end
+  end
+
+  vim.api.nvim_create_autocmd("FileType", {
+    group = vim.api.nvim_create_augroup("treesitter-attach", {}),
+    pattern = filetypes,
+    callback = function(args)
+      local buf, ft = args.buf, args.match
+      local lang = assert(vim.treesitter.language.get_lang(ft))
+      if vim.treesitter.language.add(lang) then
+        treesitter_attach(buf, lang)
+      else
+        require("nvim-treesitter").install(lang):await(function(err, ok)
+          if err or not ok or not vim.api.nvim_buf_is_valid(buf) then
+            return
+          end
+
+          vim.api.nvim_exec_autocmds("FileType", { buf = buf, modeline = false })
+        end)
+      end
+    end,
+  })
+end
+
+-- Tree-sitter keymaps
+do
+  vim.pack.add({ gh("nvim-treesitter/nvim-treesitter-textobjects") })
+
+  local ai = require("mini.ai")
+  ai.config.custom_textobjects = vim.tbl_extend("force", ai.config.custom_textobjects, {
+    c = ai.gen_spec.treesitter({ a = "@class.outer", i = "@class.inner" }),
+    f = ai.gen_spec.treesitter({ a = "@function.outer", i = "@function.inner" }),
+    o = ai.gen_spec.treesitter({
+      a = { "@block.outer", "@conditional.outer", "@loop.outer" },
+      i = { "@block.inner", "@conditional.inner", "@loop.inner" },
+    }),
+  })
+end
+
+-- LSP
+do
   vim.pack.add({ gh("neovim/nvim-lspconfig") })
 
   vim.pack.add({ gh("folke/lazydev.nvim") })
@@ -299,7 +353,7 @@ do
   vim.lsp.enable("wgsl_analyzer")
 end
 
--- LSP autocommands
+-- LSP keymaps
 do
   vim.api.nvim_create_autocmd("LspAttach", {
     group = vim.api.nvim_create_augroup("lsp-keymaps", {}),
@@ -408,42 +462,6 @@ do
       documentation = { auto_show = true },
     },
     signature = { enabled = true },
-  })
-end
-
--- Tree-sitter
-do
-  vim.pack.add({ gh("nvim-treesitter/nvim-treesitter") })
-
-  local filetypes = { "lua", "toml", "json", "javascript", "zsh", "sh", "markdown", "rust", "wgsl" }
-
-  local function treesitter_attach(buf, language)
-    vim.treesitter.start(buf, language)
-    if vim.treesitter.query.get(language, "indents") then
-      vim.bo[buf].indentexpr = function()
-        return require("nvim-treesitter").indentexpr()
-      end
-    end
-  end
-
-  vim.api.nvim_create_autocmd("FileType", {
-    group = vim.api.nvim_create_augroup("treesitter-attach", {}),
-    pattern = filetypes,
-    callback = function(args)
-      local buf, ft = args.buf, args.match
-      local lang = assert(vim.treesitter.language.get_lang(ft))
-      if vim.treesitter.language.add(lang) then
-        treesitter_attach(buf, lang)
-      else
-        require("nvim-treesitter").install(lang):await(function(err, ok)
-          if err or not ok or not vim.api.nvim_buf_is_valid(buf) then
-            return
-          end
-
-          vim.api.nvim_exec_autocmds("FileType", { buf = buf, modeline = false })
-        end)
-      end
-    end,
   })
 end
 
