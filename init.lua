@@ -235,7 +235,7 @@ do
       "prettier",
       "lua-language-server",
       "stylua",
-      -- "taplo",
+      "tombi",
       "json-lsp",
       "shellcheck",
       "texlab",
@@ -315,14 +315,7 @@ do
 
   vim.lsp.enable("stylua")
 
-  vim.lsp.config("taplo", {
-    root_dir = function(bufnr, on_dir)
-      local root = vim.fs.root(bufnr, { ".taplo.toml", "taplo.toml", ".git" })
-      local dirname = vim.fs.dirname(vim.api.nvim_buf_get_name(bufnr))
-      on_dir(root or dirname)
-    end,
-  })
-  vim.lsp.enable("taplo")
+  vim.lsp.enable("tombi")
 
   vim.pack.add({ gh("b0o/schemastore.nvim") })
 
