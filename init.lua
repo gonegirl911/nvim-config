@@ -186,6 +186,7 @@ do
       diff = { preview = "git diff --color=always {ref1} {ref} -- {file}" },
     },
   })
+  map("n", "<leader>sr", fzf.resume, { desc = "Resume last search" })
   map("n", "<leader>sb", fzf.buffers, { desc = "Search buffers" })
   map("n", "<leader>sf", fzf.files, { desc = "Search files" })
   map("n", "<leader>sg", fzf.live_grep, { desc = "Search by grep" })
