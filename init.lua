@@ -235,7 +235,6 @@ do
       "prettier",
       "lua-language-server",
       "stylua",
-      "tombi",
       "json-lsp",
       "shellcheck",
       "texlab",
