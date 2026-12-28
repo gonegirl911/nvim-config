@@ -1,5 +1,7 @@
 vim.loader.enable()
 
+require("vim._core.ui2").enable()
+
 -- options
 do
   vim.g.mapleader = " "
@@ -106,11 +108,7 @@ do
   require("mini.statusline").setup()
 
   vim.pack.add({ gh("j-hui/fidget.nvim") })
-  require("fidget").setup({
-    notification = {
-      override_vim_notify = true,
-    },
-  })
+  require("fidget").setup({})
 
   vim.pack.add({ gh("lukas-reineke/indent-blankline.nvim") })
   require("ibl").setup({
@@ -168,6 +166,11 @@ end
 -- navigation
 do
   local map = vim.keymap.set
+
+  vim.pack.add({ "https://codeberg.org/andyg/leap.nvim" })
+  require("leap").opts.safe_labels = ""
+  map({ "n", "x", "o" }, "f", "<Plug>(leap)", { desc = "Leap" })
+  map({ "n", "x", "o" }, "F", "<Plug>(leap-from-window)", { desc = "Leap from window" })
 
   vim.pack.add({ gh("ibhagwan/fzf-lua") })
   local fzf = require("fzf-lua")
