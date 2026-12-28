@@ -209,20 +209,12 @@ do
       local gitsigns = require("gitsigns")
       local map = vim.keymap.set
 
-      map("n", "]c", function()
-        if vim.wo.diff then
-          vim.cmd.normal({ vim.v.count1 .. "]c", bang = true })
-        else
-          gitsigns.nav_hunk("next")
-        end
-      end)
-      map("n", "[c", function()
-        if vim.wo.diff then
-          vim.cmd.normal({ vim.v.count1 .. "[c", bang = true })
-        else
-          gitsigns.nav_hunk("prev")
-        end
-      end)
+      map("n", "]h", function()
+        gitsigns.nav_hunk("next")
+      end, { buf = bufnr, desc = "Next hunk" })
+      map("n", "[h", function()
+        gitsigns.nav_hunk("prev")
+      end, { buf = bufnr, desc = "Prev hunk" })
       map("n", "<localleader>hr", gitsigns.reset_hunk, { buf = bufnr, desc = "Reset hunk" })
       map("x", "<localleader>hr", function()
         gitsigns.reset_hunk({ vim.fn.line("."), vim.fn.line("v") })
