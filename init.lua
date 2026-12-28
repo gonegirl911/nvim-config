@@ -17,7 +17,7 @@ do
 
   vim.o.foldlevelstart = 99
   vim.o.foldlevel = 99
-  vim.o.foldopen = "mark,percent,quickfix,search,tag,undo"
+  vim.o.foldopen = "mark,percent,quickfix,tag,undo"
 
   vim.o.expandtab = true
   vim.o.shiftwidth = 4
@@ -66,9 +66,6 @@ do
 
   -- hardtime.nvim
   vim.pack.add({ gh("MunifTanjim/nui.nvim") })
-
-  -- nvim-ufo
-  vim.pack.add({ gh("kevinhwang91/promise-async") })
 end
 
 -- color schemes
@@ -103,8 +100,6 @@ end
 
 -- UX / UI
 do
-  local map = vim.keymap.set
-
   require("mini.icons").setup()
   MiniIcons.mock_nvim_web_devicons()
 
@@ -124,17 +119,13 @@ do
 
   vim.pack.add({ gh("HiPhish/rainbow-delimiters.nvim") })
 
-  vim.pack.add({ gh("kevinhwang91/nvim-ufo") })
-  local ufo = require("ufo")
-  ufo.setup({
-    close_fold_kinds_for_ft = {
-      default = { "imports" },
+  vim.pack.add({ gh("chrisgrieser/nvim-origami") })
+  require("origami").setup({
+    foldKeymaps = { setup = false },
+    autoFold = {
+      kinds = { "imports" },
     },
   })
-  map({ "n", "x" }, "zr", ufo.openFoldsExceptKinds, { desc = "Open folds except excluded kinds" })
-  map({ "n", "x" }, "zR", ufo.openAllFolds, { desc = "Open all folds" })
-  map({ "n", "x" }, "zm", ufo.closeFoldsWith, { desc = "Close folds deeper than level" })
-  map({ "n", "x" }, "zM", ufo.closeAllFolds, { desc = "Close all folds" })
 
   vim.api.nvim_create_autocmd("TextYankPost", {
     group = vim.api.nvim_create_augroup("highlight-yank", {}),
@@ -215,6 +206,20 @@ do
       local gitsigns = require("gitsigns")
       local map = vim.keymap.set
 
+      map("n", "]c", function()
+        if vim.wo.diff then
+          vim.cmd.normal({ vim.v.count1 .. "]c", bang = true })
+        else
+          gitsigns.nav_hunk("next")
+        end
+      end)
+      map("n", "[c", function()
+        if vim.wo.diff then
+          vim.cmd.normal({ vim.v.count1 .. "[c", bang = true })
+        else
+          gitsigns.nav_hunk("prev")
+        end
+      end)
       map("n", "<localleader>hr", gitsigns.reset_hunk, { buf = bufnr, desc = "Reset hunk" })
       map("x", "<localleader>hr", function()
         gitsigns.reset_hunk({ vim.fn.line("."), vim.fn.line("v") })
@@ -349,7 +354,7 @@ do
   vim.lsp.enable("wgsl_analyzer")
 end
 
--- LSP keymaps
+-- LSP autocommands
 do
   vim.api.nvim_create_autocmd("LspAttach", {
     group = vim.api.nvim_create_augroup("lsp-keymaps", {}),
@@ -359,14 +364,14 @@ do
         return
       end
 
-      if client:supports_method("textDocument/definition", ev.buf) then
+      if client:supports_method(vim.lsp.protocol.Methods.textDocument_definition, ev.buf) then
         vim.keymap.set("n", "gd", vim.lsp.buf.definition, { buf = ev.buf, desc = "Go to definition" })
       end
-      if client:supports_method("textDocument/declaration", ev.buf) then
+      if client:supports_method(vim.lsp.protocol.Methods.textDocument_declaration, ev.buf) then
         vim.keymap.set("n", "gD", vim.lsp.buf.declaration, { buf = ev.buf, desc = "Go to declaration" })
       end
 
-      if client:supports_method("textDocument/inlayHint", ev.buf) then
+      if client:supports_method(vim.lsp.protocol.Methods.textDocument_inlayHint, ev.buf) then
         vim.keymap.set("n", "<localleader>th", function()
           local filter = { bufnr = ev.buf }
           vim.lsp.inlay_hint.enable(not vim.lsp.inlay_hint.is_enabled(filter), filter)
