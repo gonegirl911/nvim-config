@@ -188,7 +188,6 @@ do
   map("n", "<leader>sh", fzf.helptags, { desc = "Search help tags" })
   map("n", "<leader>sb", fzf.buffers, { desc = "Search buffers" })
   map("n", "<leader>sf", fzf.files, { desc = "Search files" })
-  map("n", "<localleader>sg", fzf.blines, { desc = "Search buffer lines" })
   map("n", "<leader>sg", fzf.live_grep, { desc = "Search project by grep" })
   map("n", "<leader>gs", fzf.git_status, { desc = "Git status" })
   map("n", "<leader>gd", fzf.git_diff, { desc = "Git diff" })
