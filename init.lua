@@ -93,11 +93,14 @@ do
 
   map("n", "<Esc>", "<cmd>nohlsearch<CR>", { desc = "Clear search highlights" })
 
+  vim.g.tmux_navigator_no_mappings = 1
+  vim.pack.add({ gh("christoomey/vim-tmux-navigator") })
   map("t", "<Esc><Esc>", "<C-\\><C-n>", { desc = "Exit terminal mode" })
-  map("n", "<C-h>", "<C-w><C-h>", { desc = "Move focus to left window" })
-  map("n", "<C-l>", "<C-w><C-l>", { desc = "Move focus to right window" })
-  map("n", "<C-j>", "<C-w><C-j>", { desc = "Move focus to lower window" })
-  map("n", "<C-k>", "<C-w><C-k>", { desc = "Move focus to upper window" })
+  map("n", "<C-h>", "<cmd>TmuxNavigateLeft<cr>", { desc = "Move focus to left window/pane" })
+  map("n", "<C-l>", "<cmd>TmuxNavigateRight<cr>", { desc = "Move focus to right window/pane" })
+  map("n", "<C-j>", "<cmd>TmuxNavigateDown<cr>", { desc = "Move focus to lower window/pane" })
+  map("n", "<C-k>", "<cmd>TmuxNavigateUp<cr>", { desc = "Move focus to upper window/pane" })
+  map("n", "<C-\\>", "<cmd>TmuxNavigatePrevious<cr>", { desc = "Move focus to previous window/pane" })
 end
 
 -- UX / UI
