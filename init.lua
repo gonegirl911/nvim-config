@@ -185,9 +185,11 @@ do
     },
   })
   map("n", "<leader>sr", fzf.resume, { desc = "Resume last search" })
+  map("n", "<leader>sh", fzf.helptags, { desc = "Search help tags" })
   map("n", "<leader>sb", fzf.buffers, { desc = "Search buffers" })
   map("n", "<leader>sf", fzf.files, { desc = "Search files" })
-  map("n", "<leader>sg", fzf.live_grep, { desc = "Search by grep" })
+  map("n", "<localleader>sg", fzf.blines, { desc = "Search buffer lines" })
+  map("n", "<leader>sg", fzf.live_grep, { desc = "Search project by grep" })
   map("n", "<leader>gs", fzf.git_status, { desc = "Git status" })
   map("n", "<leader>gd", fzf.git_diff, { desc = "Git diff" })
   map("n", "<localleader>sd", fzf.lsp_document_diagnostics, { desc = "Search document diagnostics" })
