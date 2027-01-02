@@ -181,11 +181,17 @@ do
 
   vim.pack.add({ gh("ibhagwan/fzf-lua") })
   local fzf = require("fzf-lua")
+  fzf.setup({
+    undotree = {
+      previewer = "undotree_native",
+    },
+  })
   map("n", "<leader>sr", fzf.resume, { desc = "Resume last search" })
   map("n", "<leader>sh", fzf.helptags, { desc = "Search help tags" })
   map("n", "<leader>sb", fzf.buffers, { desc = "Search buffers" })
   map("n", "<leader>sf", fzf.files, { desc = "Search files" })
   map("n", "<leader>sg", fzf.live_grep, { desc = "Search project by grep" })
+  map("n", "<localleader>u", fzf.undotree, { desc = "Undo tree" })
   map("n", "<leader>gs", fzf.git_status, { desc = "Git status" })
   map("n", "<localleader>sd", fzf.lsp_document_diagnostics, { desc = "Search document diagnostics" })
   map("n", "<leader>sd", fzf.lsp_workspace_diagnostics, { desc = "Search workspace diagnostics" })
