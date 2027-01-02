@@ -15,6 +15,9 @@ do
   vim.o.relativenumber = true
   vim.o.signcolumn = "yes"
 
+  vim.o.list = true
+  vim.opt.listchars = { tab = "» ", trail = "·", nbsp = "␣" }
+
   vim.o.wrap = false
 
   vim.o.foldlevelstart = 99
