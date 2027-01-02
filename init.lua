@@ -181,19 +181,12 @@ do
 
   vim.pack.add({ gh("ibhagwan/fzf-lua") })
   local fzf = require("fzf-lua")
-  fzf.setup({
-    git = {
-      -- lua= require("fzf-lua.config").globals.git.diff
-      diff = { preview = "git diff --color=always {ref1} {ref} -- {file}" },
-    },
-  })
   map("n", "<leader>sr", fzf.resume, { desc = "Resume last search" })
   map("n", "<leader>sh", fzf.helptags, { desc = "Search help tags" })
   map("n", "<leader>sb", fzf.buffers, { desc = "Search buffers" })
   map("n", "<leader>sf", fzf.files, { desc = "Search files" })
   map("n", "<leader>sg", fzf.live_grep, { desc = "Search project by grep" })
   map("n", "<leader>gs", fzf.git_status, { desc = "Git status" })
-  map("n", "<leader>gd", fzf.git_diff, { desc = "Git diff" })
   map("n", "<localleader>sd", fzf.lsp_document_diagnostics, { desc = "Search document diagnostics" })
   map("n", "<leader>sd", fzf.lsp_workspace_diagnostics, { desc = "Search workspace diagnostics" })
 

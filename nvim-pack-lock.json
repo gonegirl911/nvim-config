@@ -44,7 +44,7 @@
     },
     "leap.nvim": {
       "rev": "dbf9da73d1c70716a674fe3aafd1afa51a11bd23",
-      "src": "https://git.disroot.org/andyg/leap.nvim"
+      "src": "https://codeberg.org/andyg/leap.nvim"
     },
     "mason-tool-installer.nvim": {
       "rev": "443f1ef8b5e6bf47045cb2217b6f748a223cf7dc",
